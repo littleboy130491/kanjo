@@ -35,6 +35,8 @@ class ReadGuideTool extends Tool
         | `POST /proposals/{id}/invoices` | `create_invoice_from_proposal` |
         | `POST /proposals/{id}/spks` | `create_spk_from_proposal` |
         | `PATCH /{type}/{id}` | `update_record` |
+        | (MCP only) list portfolio items | `search_portfolios` |
+        | (MCP only) add a portfolio item with an image | `create_portfolio` |
 
         - Send the JSON request body as `payload`. Pass `dry_run` as its own tool argument.
         - Skip the manual's auth and HTTP sections: you are signed in as a Kanjo user, and documents you create or update are attributed to that user (not `DOCUMENT_API_USER_ID`).

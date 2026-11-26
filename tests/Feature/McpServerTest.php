@@ -5,21 +5,26 @@ namespace Tests\Feature;
 use App\Enums\UserRole;
 use App\Mcp\Servers\KanjoServer;
 use App\Mcp\Tools\CreateInvoiceFromProposalTool;
+use App\Mcp\Tools\CreatePortfolioTool;
 use App\Mcp\Tools\CreateProposalTool;
 use App\Mcp\Tools\CreateSpkFromProposalTool;
 use App\Mcp\Tools\GetRecordTool;
 use App\Mcp\Tools\ReadGuideTool;
+use App\Mcp\Tools\SearchPortfoliosTool;
 use App\Mcp\Tools\SearchRecordsTool;
 use App\Mcp\Tools\UpdateRecordTool;
 use App\Models\Company;
 use App\Models\Invoice;
+use App\Models\Portfolio;
 use App\Models\Proposal;
 use App\Models\Spk;
 use App\Models\User;
 use App\Services\DocumentApi\ProposalContentCatalog;
+use Awcodes\Curator\Models\Media;
 use Database\Seeders\ProposalContentDefaultSeeder;
 use Database\Seeders\RoleAndPermissionSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\Storage;
 use Laravel\Passport\Passport;
 use Spatie\Activitylog\Models\Activity;
 use Spatie\Permission\Models\Role;
@@ -199,6 +204,8 @@ class McpServerTest extends TestCase
             'create_invoice_from_proposal',
             'create_spk_from_proposal',
             'update_record',
+            'search_portfolios',
+            'create_portfolio',
         ], array_column($tools, 'name'));
 
         $response = $this->postJson('/mcp', $this->rpc('tools/call', [
@@ -478,6 +485,72 @@ class McpServerTest extends TestCase
             ->where('subject_type', Proposal::class)
             ->sole()
             ->properties['attributes']);
+    }
+
+    public function test_client_registration_accepts_antigravity_redirect(): void
+    {
+        $this->postJson('/oauth/register', [
+            'client_name' => 'Antigravity',
+            'redirect_uris' => ['https://antigravity.google/oauth-callback'],
+        ])->assertCreated();
+    }
+
+    public function test_create_portfolio_uploads_a_base64_image_to_the_media_library(): void
+    {
+        Storage::fake('public');
+        $image = imagecreatetruecolor(60, 80);
+        ob_start();
+        imagepng($image);
+        $png = base64_encode((string) ob_get_clean());
+
+        $arguments = [
+            'name' => 'PT Bima Sakti Bahari',
+            'url_link' => 'https://bimasaktibahari.co.id',
+            'image_base64' => 'data:image/png;base64,'.$png,
+            'image_filename' => 'bimasaktibahari.co.id-600x768.png',
+        ];
+
+        KanjoServer::actingAs($this->editor)
+            ->tool(CreatePortfolioTool::class, [...$arguments, 'dry_run' => true])
+            ->assertHasNoErrors()
+            ->assertStructuredContent(fn ($json) => $json->where('valid', true)->where('image.width', 60)->where('image.height', 80)->etc());
+        $this->assertSame(0, Portfolio::query()->count());
+        $this->assertSame(0, Media::query()->count());
+
+        KanjoServer::actingAs($this->editor)
+            ->tool(CreatePortfolioTool::class, $arguments)
+            ->assertHasNoErrors()
+            ->assertStructuredContent(fn ($json) => $json->where('created', true)
+                ->where('portfolio.name', 'PT Bima Sakti Bahari')
+                ->where('portfolio.image_source', 'media_library')
+                ->etc());
+
+        $portfolio = Portfolio::query()->sole();
+        $media = Media::query()->findOrFail($portfolio->image_media_id);
+        $this->assertSame('image/png', $media->type);
+        $this->assertSame(60, $media->width);
+        $this->assertSame('PT Bima Sakti Bahari', $media->alt);
+        Storage::disk('public')->assertExists($media->path);
+
+        KanjoServer::actingAs($this->editor)
+            ->tool(SearchPortfoliosTool::class, ['q' => 'bimasakti'])
+            ->assertHasNoErrors()
+            ->assertSee('PT Bima Sakti Bahari');
+    }
+
+    public function test_create_portfolio_accepts_an_external_image_url_and_rejects_non_images(): void
+    {
+        KanjoServer::actingAs($this->editor)
+            ->tool(CreatePortfolioTool::class, ['name' => 'Bad', 'image_base64' => base64_encode('not an image')])
+            ->assertHasErrors(['must be a PNG']);
+
+        KanjoServer::actingAs($this->editor)
+            ->tool(CreatePortfolioTool::class, ['name' => 'Hosted', 'image_url' => 'https://cdn.example.test/shot.jpg'])
+            ->assertHasNoErrors()
+            ->assertStructuredContent(fn ($json) => $json->where('portfolio.image_source', 'external_url')->etc());
+
+        $this->assertSame('https://cdn.example.test/shot.jpg', Portfolio::query()->sole()->image_url_external);
+        $this->assertSame(0, Media::query()->count());
     }
 
     public function test_guide_explains_tool_mapping(): void

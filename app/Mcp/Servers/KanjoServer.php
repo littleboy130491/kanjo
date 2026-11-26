@@ -4,6 +4,7 @@ namespace App\Mcp\Servers;
 
 use App\Mcp\Tools\CreateInvoiceFromProposalTool;
 use App\Mcp\Tools\CreateInvoiceTool;
+use App\Mcp\Tools\CreatePortfolioTool;
 use App\Mcp\Tools\CreateProposalTool;
 use App\Mcp\Tools\CreateSpkFromProposalTool;
 use App\Mcp\Tools\CreateSpkTool;
@@ -11,6 +12,7 @@ use App\Mcp\Tools\GetContentDefaultsTool;
 use App\Mcp\Tools\GetRecordTool;
 use App\Mcp\Tools\GetSkeletonTool;
 use App\Mcp\Tools\ReadGuideTool;
+use App\Mcp\Tools\SearchPortfoliosTool;
 use App\Mcp\Tools\SearchRecordsTool;
 use App\Mcp\Tools\UpdateRecordTool;
 use Laravel\Mcp\Server;
@@ -31,6 +33,7 @@ use Laravel\Mcp\Server\Attributes\Version;
     - Created documents are published immediately and attributed to the signed-in Kanjo user. Give the user the public_url and pdf_url from the response.
     - To edit a document's content: get_record, change the current text, and send it back with mode=override in every language. An override replaces the whole field, and a language left out is blanked.
     - Documents store a frozen copy of the client's details. Editing a client does not change existing documents.
+    - Portfolio items (past projects shown in proposals) use search_portfolios and create_portfolio. Send a local screenshot as image_base64 with image_filename; dry-run first.
     - Nothing can be deleted through this server.
     TXT)]
 class KanjoServer extends Server
@@ -50,5 +53,7 @@ class KanjoServer extends Server
         CreateInvoiceFromProposalTool::class,
         CreateSpkFromProposalTool::class,
         UpdateRecordTool::class,
+        SearchPortfoliosTool::class,
+        CreatePortfolioTool::class,
     ];
 }
