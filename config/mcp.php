@@ -19,7 +19,7 @@ return [
         'trim',
         explode(',', (string) env(
             'MCP_REDIRECT_DOMAINS',
-            'https://claude.ai,https://claude.com,https://chatgpt.com,http://localhost',
+            'https://claude.ai,https://claude.com,https://chatgpt.com,https://antigravity.google,http://localhost',
         )),
     ))),
 
