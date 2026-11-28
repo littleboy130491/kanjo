@@ -347,7 +347,7 @@ class DocumentUpdater
             $mode = (string) ($content[$field]['mode'] ?? '');
             $translations = match ($mode) {
                 'empty' => $this->content->emptyTranslations(),
-                'override' => $this->content->overrideRichText($content[$field]['value'] ?? null),
+                'override' => $this->content->overrideSpkField($field, $content[$field]['value'] ?? null),
                 'default' => $rendered->getTranslations($field) ?: $this->content->emptyTranslations(),
                 default => $original[$field] ?: [],
             };
