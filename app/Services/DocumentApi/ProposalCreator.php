@@ -56,6 +56,7 @@ class ProposalCreator
                         'name' => $snapshot['client_name'],
                         'client_id' => $snapshot['client_id'],
                     ],
+                    'portfolio_ids' => $this->portfolioIds($payload),
                 ],
                 'resolved_content_preview' => $resolvedContent,
                 'warnings' => $this->warnings($payload),
@@ -104,6 +105,7 @@ class ProposalCreator
 
             $this->assignProposalContent($proposal, $resolvedContent);
             $proposal->save();
+            $proposal->portfolios()->sync($this->portfolioIds($payload));
             $proposal->refresh();
 
             return DocumentApiResponse::document($proposal);
@@ -141,6 +143,15 @@ class ProposalCreator
         }
 
         return $company;
+    }
+
+    /**
+     * @param  array<string, mixed>  $payload
+     * @return array<int, int>
+     */
+    private function portfolioIds(array $payload): array
+    {
+        return array_values(array_map('intval', (array) ($payload['portfolio_ids'] ?? [])));
     }
 
     private function date(mixed $value): ?Carbon

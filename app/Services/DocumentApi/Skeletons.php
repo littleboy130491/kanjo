@@ -31,6 +31,7 @@ class Skeletons
                 'offer_1_renewal_price' => null,
                 'content_default_id' => null,
                 'timeline_template' => 'short_project_timeline',
+                'portfolio_ids' => [],
                 'content' => $content,
             ],
             'content_fields' => ProposalContentCatalog::fieldKeys(),
@@ -40,6 +41,7 @@ class Skeletons
                 'Every content key is required. Start from this skeleton and change modes.',
                 'content_default_id selects a pack from GET /content-defaults/proposal. Omit it to use the pack marked Default.',
                 'timeline_template applies when offer_1_project_timeline / offer_2_project_timeline mode is default.',
+                'portfolio_ids lists the portfolio items (past projects) shown in the proposal. Get ids from search_portfolios (MCP); leave [] for none.',
                 'POST with dry_run true first, then false to publish.',
             ],
         ];

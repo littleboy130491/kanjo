@@ -33,7 +33,7 @@ use Laravel\Mcp\Server\Attributes\Version;
     - Created documents are published immediately and attributed to the signed-in Kanjo user. Give the user the public_url and pdf_url from the response.
     - To edit a document's content: get_record, change the current text, and send it back with mode=override in every language. An override replaces the whole field, and a language left out is blanked.
     - Documents store a frozen copy of the client's details. Editing a client does not change existing documents.
-    - Portfolio items (past projects shown in proposals) use search_portfolios and create_portfolio. Send a local screenshot as image_base64 with image_filename; dry-run first.
+    - Portfolio items (past projects shown in proposals) use search_portfolios and create_portfolio. Send a local screenshot as image_base64 with image_filename; dry-run first. Attach them to a proposal with portfolio_ids on create_proposal or update_record.
     - Nothing can be deleted through this server.
     TXT)]
 class KanjoServer extends Server
