@@ -2,16 +2,16 @@
 
 namespace App\Filament\Admin\Resources\DocumentViews\Tables;
 
+use App\Filament\Admin\Resources\CustomDocs\CustomDocResource;
 use App\Filament\Admin\Resources\DocumentViews\DocumentViewResource;
 use App\Filament\Admin\Resources\Invoices\InvoiceResource;
 use App\Filament\Admin\Resources\Proposals\ProposalResource;
 use App\Filament\Admin\Resources\Spks\SpkResource;
-use App\Filament\Admin\Resources\CustomDocs\CustomDocResource;
+use App\Models\CustomDoc;
 use App\Models\DocumentView;
 use App\Models\Invoice;
 use App\Models\Proposal;
 use App\Models\Spk;
-use App\Models\CustomDoc;
 use Filament\Actions\ViewAction;
 use Filament\Forms\Components\DatePicker;
 use Filament\Tables\Columns\TextColumn;

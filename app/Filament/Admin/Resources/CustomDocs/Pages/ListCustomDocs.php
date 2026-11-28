@@ -6,8 +6,8 @@ use App\Filament\Admin\Resources\Concerns\RefreshesListRecords;
 use App\Filament\Admin\Resources\Concerns\UsesPolling;
 use App\Filament\Admin\Resources\CustomDocs\CustomDocResource;
 use Filament\Actions\CreateAction;
-use Filament\Schemas\Components\Tabs\Tab;
 use Filament\Resources\Pages\ListRecords;
+use Filament\Schemas\Components\Tabs\Tab;
 use Illuminate\Database\Eloquent\Builder;
 
 class ListCustomDocs extends ListRecords

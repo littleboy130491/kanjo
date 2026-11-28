@@ -118,6 +118,7 @@ class Skeletons
             ],
         ];
     }
+
     /**
      * @return array<string, mixed>
      */
