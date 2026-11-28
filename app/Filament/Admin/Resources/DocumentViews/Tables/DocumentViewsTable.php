@@ -6,10 +6,12 @@ use App\Filament\Admin\Resources\DocumentViews\DocumentViewResource;
 use App\Filament\Admin\Resources\Invoices\InvoiceResource;
 use App\Filament\Admin\Resources\Proposals\ProposalResource;
 use App\Filament\Admin\Resources\Spks\SpkResource;
+use App\Filament\Admin\Resources\CustomDocs\CustomDocResource;
 use App\Models\DocumentView;
 use App\Models\Invoice;
 use App\Models\Proposal;
 use App\Models\Spk;
+use App\Models\CustomDoc;
 use Filament\Actions\ViewAction;
 use Filament\Forms\Components\DatePicker;
 use Filament\Tables\Columns\TextColumn;
@@ -41,7 +43,7 @@ class DocumentViewsTable
                 ->default('-')
                 ->searchable(query: fn (Builder $query, string $search): Builder => $query->whereHasMorph(
                     'viewable',
-                    [Proposal::class, Invoice::class, Spk::class],
+                    [Proposal::class, Invoice::class, Spk::class, CustomDoc::class],
                     fn (Builder $query): Builder => $query->where('client_company', 'like', '%'.$search.'%'),
                 ))
                 ->wrap();
@@ -92,6 +94,7 @@ class DocumentViewsTable
                     Proposal::class => 'Proposal',
                     Invoice::class => 'Invoice',
                     Spk::class => 'SPK',
+                    CustomDoc::class => 'Custom Doc',
                 ]);
         }
 
@@ -143,6 +146,7 @@ class DocumentViewsTable
             Proposal::class => ProposalResource::class,
             Invoice::class => InvoiceResource::class,
             Spk::class => SpkResource::class,
+            CustomDoc::class => CustomDocResource::class,
             default => null,
         };
     }
