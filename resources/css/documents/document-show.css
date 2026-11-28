@@ -1113,6 +1113,10 @@ h3.offer_name {
     @apply bg-transparent p-0;
 }
 
+.custom-doc-content :where(blockquote) {
+    @apply border-l-4 border-neutral-300 pl-4 italic text-neutral-600;
+}
+
 .custom-doc-content :where(hr) {
     @apply my-6 border-neutral-300;
 }
