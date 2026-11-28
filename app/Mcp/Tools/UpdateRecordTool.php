@@ -59,7 +59,7 @@ class UpdateRecordTool extends Tool
             'id' => $schema->integer()
                 ->description('Record id from search_records or get_record.')
                 ->required(),
-            ...$this->payloadSchema($schema, 'Only the fields to change, e.g. {"payment_status": "paid"} on an invoice or {"renewal_date": "2027-02-15"} on a service. Document content keys still need a mode. See read_guide section 6D.'),
+            ...$this->payloadSchema($schema, 'Only the fields to change, e.g. {"payment_status": "paid"} on an invoice or {"renewal_date": "2027-02-15"} on a service, or {"portfolio_ids": [4, 9]} on a proposal (replaces the attached portfolio items; ids from search_portfolios). Document content keys still need a mode. See read_guide section 6D.'),
         ];
     }
 }

@@ -37,6 +37,8 @@ class UpdateProposalRequest extends DocumentApiRequest
             'offer_2_original_price' => ['nullable', 'numeric'],
             'offer_2_renewal_price' => ['nullable', 'numeric'],
             'offer_2_original_renewal_price' => ['nullable', 'numeric'],
+            'portfolio_ids' => ['sometimes', 'array'],
+            'portfolio_ids.*' => ['integer', 'distinct', Rule::exists('portfolios', 'id')->whereNull('deleted_at')],
             'client_company' => ['nullable', 'string', 'max:255'],
             'client_name' => ['nullable', 'string', 'max:255'],
             'client_email' => ['nullable', 'email', 'max:255'],

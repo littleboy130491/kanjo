@@ -9,6 +9,7 @@ use App\Mcp\Tools\CreatePortfolioTool;
 use App\Mcp\Tools\CreateProposalTool;
 use App\Mcp\Tools\CreateSpkFromProposalTool;
 use App\Mcp\Tools\GetRecordTool;
+use App\Mcp\Tools\GetSkeletonTool;
 use App\Mcp\Tools\ReadGuideTool;
 use App\Mcp\Tools\SearchPortfoliosTool;
 use App\Mcp\Tools\SearchRecordsTool;
@@ -551,6 +552,91 @@ class McpServerTest extends TestCase
 
         $this->assertSame('https://cdn.example.test/shot.jpg', Portfolio::query()->sole()->image_url_external);
         $this->assertSame(0, Media::query()->count());
+    }
+
+    public function test_proposal_portfolios_can_be_set_on_create_and_update_and_read_back(): void
+    {
+        $first = Portfolio::query()->create(['name' => 'First Project']);
+        $second = Portfolio::query()->create(['name' => 'Second Project']);
+        $deleted = Portfolio::query()->create(['name' => 'Deleted Project']);
+        $deleted->delete();
+
+        KanjoServer::actingAs($this->editor)
+            ->tool(GetSkeletonTool::class, ['type' => 'proposal'])
+            ->assertHasNoErrors()
+            ->assertStructuredContent(fn ($json) => $json->where('payload.portfolio_ids', [])->etc());
+
+        KanjoServer::actingAs($this->editor)
+            ->tool(CreateProposalTool::class, [
+                'payload' => [...$this->proposalPayload(), 'portfolio_ids' => [$first->id, 999999]],
+                'dry_run' => true,
+            ])
+            ->assertHasErrors(['portfolio_ids.1']);
+
+        KanjoServer::actingAs($this->editor)
+            ->tool(CreateProposalTool::class, [
+                'payload' => [...$this->proposalPayload(), 'portfolio_ids' => [$deleted->id]],
+                'dry_run' => true,
+            ])
+            ->assertHasErrors(['portfolio_ids.0']);
+
+        KanjoServer::actingAs($this->editor)
+            ->tool(CreateProposalTool::class, [
+                'payload' => [...$this->proposalPayload(), 'portfolio_ids' => [$first->id, $second->id]],
+                'dry_run' => true,
+            ])
+            ->assertHasNoErrors()
+            ->assertStructuredContent(fn ($json) => $json->where('would_create.portfolio_ids', [$first->id, $second->id])->etc());
+        $this->assertSame(0, Proposal::query()->count());
+
+        KanjoServer::actingAs($this->editor)
+            ->tool(CreateProposalTool::class, [
+                'payload' => [...$this->proposalPayload(), 'portfolio_ids' => [$first->id, $second->id]],
+            ])
+            ->assertHasNoErrors();
+        $proposal = Proposal::query()->sole();
+        $this->assertEqualsCanonicalizing([$first->id, $second->id], $proposal->portfolios()->pluck('portfolios.id')->all());
+
+        KanjoServer::actingAs($this->editor)
+            ->tool(GetRecordTool::class, ['type' => 'proposal', 'id' => $proposal->id])
+            ->assertHasNoErrors()
+            ->assertStructuredContent(fn ($json) => $json->where('data.portfolio_ids', [$first->id, $second->id])->etc());
+
+        KanjoServer::actingAs($this->editor)
+            ->tool(UpdateRecordTool::class, [
+                'type' => 'proposal',
+                'id' => $proposal->id,
+                'payload' => ['portfolio_ids' => [999999]],
+            ])
+            ->assertHasErrors(['portfolio_ids.0']);
+
+        KanjoServer::actingAs($this->editor)
+            ->tool(UpdateRecordTool::class, [
+                'type' => 'proposal',
+                'id' => $proposal->id,
+                'payload' => ['portfolio_ids' => [$second->id]],
+            ])
+            ->assertHasNoErrors();
+        $this->assertSame([$second->id], $proposal->portfolios()->pluck('portfolios.id')->all());
+
+        // Updating other fields leaves the attached portfolios alone.
+        KanjoServer::actingAs($this->editor)
+            ->tool(UpdateRecordTool::class, [
+                'type' => 'proposal',
+                'id' => $proposal->id,
+                'payload' => ['offer_name_1' => 'Renamed'],
+            ])
+            ->assertHasNoErrors();
+        $this->assertSame([$second->id], $proposal->portfolios()->pluck('portfolios.id')->all());
+
+        KanjoServer::actingAs($this->editor)
+            ->tool(UpdateRecordTool::class, [
+                'type' => 'proposal',
+                'id' => $proposal->id,
+                'payload' => ['portfolio_ids' => []],
+            ])
+            ->assertHasNoErrors();
+        $this->assertSame(0, $proposal->portfolios()->count());
     }
 
     public function test_guide_explains_tool_mapping(): void

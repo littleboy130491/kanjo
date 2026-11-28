@@ -32,6 +32,8 @@ class StoreProposalRequest extends DocumentApiRequest
             'offer_2_original_price' => ['nullable', 'numeric'],
             'offer_2_renewal_price' => ['nullable', 'numeric'],
             'offer_2_original_renewal_price' => ['nullable', 'numeric'],
+            'portfolio_ids' => ['sometimes', 'array'],
+            'portfolio_ids.*' => ['integer', 'distinct', Rule::exists('portfolios', 'id')->whereNull('deleted_at')],
             ...$this->clientRules(),
             ...$this->contentRules(),
             'content.*.template' => ['nullable', 'string', Rule::in(ProposalContentCatalog::allowedTemplateKeys())],

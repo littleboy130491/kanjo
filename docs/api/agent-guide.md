@@ -167,7 +167,7 @@ Proposal summary:
 
 `type`, `id`, `document_number`, `status`, `client_id`, `company_id`, `client_company`, `client_name`, `client_email`, `client_phone`, `issue_date`, `valid_until`, `currency`, `offer_name_1`, `offer_1_price`, `offer_1_renewal_price`, `offer_name_2`, `offer_2_price`, `invoices_count`, `public_url`, `pdf_url`
 
-`GET /proposals/{id}` adds `invoices[]`, `spks[]`, `service_ids[]` (from those invoices). Its `data` also has `client_address`, `tax_rate`, `activate_translation`, the remaining offer prices, `show_team_member`, `team_members`, `notes`, and `content` with every proposal content key. Translatable keys are `{ "en": ..., "id": ... }`; `video_testimonials` and `client_logos` are plain lists.
+`GET /proposals/{id}` adds `invoices[]`, `spks[]`, `service_ids[]` (from those invoices). Its `data` also has `client_address`, `tax_rate`, `activate_translation`, the remaining offer prices, `show_team_member`, `team_members`, `notes`, `portfolio_ids` (attached portfolio items), and `content` with every proposal content key. Translatable keys are `{ "en": ..., "id": ... }`; `video_testimonials` and `client_logos` are plain lists.
 
 ### Invoices
 
@@ -297,6 +297,7 @@ Then the same body without `dry_run`.
 - Setting `client_id` on a document does not copy the master client unless you also send snapshot fields.
 - Proposal/SPK `content` is optional; each key you send still needs `mode`.
 - `override` replaces the whole field. To change part of the text, `GET` the record first, edit its `content` value, and send every language back. A language left out is blanked.
+- Proposal `portfolio_ids` replaces the whole set of attached portfolio items. Send every id to keep; `[]` detaches all. Omit it to leave them unchanged.
 - Invoice `content.additional_info` modes: `override` or `empty` only. `items` replaces the whole list if sent.
 - `payment_status: paid` sets `paid_at` if it was empty.
 - Still **no DELETE**.
@@ -358,6 +359,7 @@ Send `client_id` **or** `client`:
 
 - `company_id` required on standalone creates
 - `service_id` optional on invoices only; services are not auto-created
+- Proposal `portfolio_ids` optional: ids of portfolio items (past projects) to show in the proposal. Through MCP, get ids from `search_portfolios` (add new ones with `create_portfolio`). Unknown or deleted ids are a `422`, also on dry-run.
 - `activate_translation` default `false` (proposals, invoices, and SPKs)
 - Currency: company `default_currency` or `IDR`
 - Proposal `tax_rate` default `11`; standalone invoice default `0`; from-proposal copies the proposal
@@ -417,6 +419,7 @@ POST /proposals
   "offer_name_1": "Business Package",
   "offer_1_price": 25000000,
   "offer_1_renewal_price": 3000000,
+  "portfolio_ids": [4, 9],
   "content": { "...every key from skeleton..." }
 }
 ```

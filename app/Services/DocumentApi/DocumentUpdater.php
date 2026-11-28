@@ -178,6 +178,11 @@ class DocumentUpdater
 
             $this->persist($proposal, $updates, $author);
 
+            if (array_key_exists('portfolio_ids', $payload)) {
+                // Replaces the whole set: send every portfolio the proposal should keep.
+                $proposal->portfolios()->sync(array_map('intval', (array) ($payload['portfolio_ids'] ?? [])));
+            }
+
             $saved = Proposal::query()->withCount('invoices')->findOrFail($proposal->id);
 
             return ['data' => DocumentCatalog::proposal($saved)];

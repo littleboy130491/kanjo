@@ -20,7 +20,7 @@ use Laravel\Mcp\Server\Tools\Annotations\IsOpenWorld;
 use Laravel\Mcp\Server\Tools\Annotations\IsReadOnly;
 
 #[Name('create_proposal')]
-#[Description('Create a published proposal (quotation). Workflow: read_guide, search_records type=company for company_id, find or describe the client, get_skeleton type=proposal, fill it, call with dry_run=true, then call again with dry_run=false. Returns document_number, public_url, and pdf_url.')]
+#[Description('Create a published proposal (quotation). Workflow: read_guide, search_records type=company for company_id, find or describe the client, get_skeleton type=proposal, search_portfolios for portfolio_ids to show, fill it, call with dry_run=true, then call again with dry_run=false. Returns document_number, public_url, and pdf_url.')]
 #[IsReadOnly(false)]
 #[IsDestructive(false)]
 #[IsOpenWorld(false)]
@@ -44,6 +44,6 @@ class CreateProposalTool extends Tool
      */
     public function schema(JsonSchema $schema): array
     {
-        return $this->payloadSchema($schema, 'Proposal body in the get_skeleton type=proposal shape: company_id, client_id or client {company, name, email, phone, address}, offer fields, and every content key with a mode (default, override, or empty).');
+        return $this->payloadSchema($schema, 'Proposal body in the get_skeleton type=proposal shape: company_id, client_id or client {company, name, email, phone, address}, offer fields, optional portfolio_ids (ids from search_portfolios), and every content key with a mode (default, override, or empty).');
     }
 }

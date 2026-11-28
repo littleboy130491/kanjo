@@ -218,6 +218,7 @@ class DocumentCatalog
             'show_team_member' => (bool) $proposal->show_team_member,
             'team_members' => $proposal->team_members ?? [],
             'notes' => $proposal->notes ?? [],
+            'portfolio_ids' => $proposal->portfolios()->orderBy('portfolios.id')->pluck('portfolios.id')->all(),
             'content' => $content,
         ];
     }

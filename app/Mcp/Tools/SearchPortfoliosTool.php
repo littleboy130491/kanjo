@@ -18,7 +18,7 @@ use Laravel\Mcp\Server\Tools\Annotations\IsOpenWorld;
 use Laravel\Mcp\Server\Tools\Annotations\IsReadOnly;
 
 #[Name('search_portfolios')]
-#[Description('List or search portfolio items (past projects shown in proposals), newest first. q matches the project name and link.')]
+#[Description('List or search portfolio items (past projects shown in proposals), newest first. q matches the project name and link. Use the ids as portfolio_ids on create_proposal or update_record type=proposal.')]
 #[IsReadOnly]
 #[IsIdempotent]
 #[IsOpenWorld(false)]

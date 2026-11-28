@@ -38,6 +38,7 @@ class ReadGuideTool extends Tool
         | (MCP only) list portfolio items | `search_portfolios` |
         | (MCP only) add a portfolio item with an image | `create_portfolio` |
 
+        - Proposal `portfolio_ids` take ids from `search_portfolios`.
         - Send the JSON request body as `payload`. Pass `dry_run` as its own tool argument.
         - Skip the manual's auth and HTTP sections: you are signed in as a Kanjo user, and documents you create or update are attributed to that user (not `DOCUMENT_API_USER_ID`).
         - A 4xx in the manual comes back here as a tool error with the same JSON body.
