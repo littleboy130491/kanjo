@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\CustomDocViewController;
 use App\Http\Controllers\InvoiceViewController;
 use App\Http\Controllers\PdfController;
 use App\Http\Controllers\ProposalChatController;
@@ -60,6 +61,19 @@ Route::post('/spk/{slug}/auth', [SpkViewController::class, 'authenticate'])
 Route::get('/spk/{slug}/pdf', [PdfController::class, 'spk'])
     ->middleware('document.access:spk')
     ->name('pdf.spk');
+
+Route::get('/docs/{slug}', [CustomDocViewController::class, 'show'])
+    ->middleware('document.access:docs')
+    ->name('docs.show');
+Route::get('/docs/{slug}/auth', [CustomDocViewController::class, 'authenticateRedirect'])
+    ->name('docs.auth.redirect');
+Route::post('/docs/{slug}/auth', [CustomDocViewController::class, 'authenticate'])
+    ->defaults('document_type', 'docs')
+    ->middleware('document.auth.throttle')
+    ->name('docs.auth');
+Route::get('/docs/{slug}/pdf', [PdfController::class, 'customDoc'])
+    ->middleware('document.access:docs')
+    ->name('pdf.docs');
 
 // Proxy image from RunCloud. Use a query string to avoid encoded-slash path issues.
 $proxyImageHandler = function (Request $request, ?string $encodedImageUrl = null) {

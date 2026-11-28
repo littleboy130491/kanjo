@@ -17,7 +17,7 @@ use Laravel\Mcp\Server\Tools\Annotations\IsOpenWorld;
 use Laravel\Mcp\Server\Tools\Annotations\IsReadOnly;
 
 #[Name('search_records')]
-#[Description('List or search Kanjo records, newest first. Use type=company to get issuing companies and their PICs (needed for company_id). Document search (proposal, invoice, spk) matches document number and the frozen client name/company on the document.')]
+#[Description('List or search Kanjo records, newest first. Use type=company to get issuing companies and their PICs (needed for company_id). Document search (proposal, invoice, spk, custom_doc) matches document number and the frozen client name/company on the document; custom_doc also matches its title.')]
 #[IsReadOnly]
 #[IsIdempotent]
 #[IsOpenWorld(false)]
@@ -55,8 +55,8 @@ class SearchRecordsTool extends Tool
                 ->required(),
             'q' => $schema->string()
                 ->description('Search text. client: name/company/email. service: name/domain. Documents: number and client snapshot. Ignored for company.'),
-            'client_id' => $schema->integer()->description('Filter proposal, invoice, spk, or service by client.'),
-            'company_id' => $schema->integer()->description('Filter proposal, invoice, or spk by issuing company.'),
+            'client_id' => $schema->integer()->description('Filter proposal, invoice, spk, custom_doc, or service by client.'),
+            'company_id' => $schema->integer()->description('Filter proposal, invoice, spk, or custom_doc by issuing company.'),
             'proposal_id' => $schema->integer()->description('Filter invoice or spk by source proposal.'),
             'service_id' => $schema->integer()->description('Filter invoice by service.'),
             'status' => $schema->string()->description('Documents: draft or published. Services: on-going, suspended, or terminated.'),

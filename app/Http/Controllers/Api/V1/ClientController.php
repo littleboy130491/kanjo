@@ -38,6 +38,7 @@ class ClientController extends Controller
         $invoices = $client->invoices()->orderByDesc('id')->limit($limit)->get();
         $services = $client->services()->withCount('invoices')->orderByDesc('id')->limit($limit)->get();
         $spks = $client->spks()->orderByDesc('id')->limit($limit)->get();
+        $customDocs = $client->customDocs()->orderByDesc('id')->limit($limit)->get();
 
         return response()->json([
             'data' => DocumentCatalog::client($client),
@@ -46,11 +47,13 @@ class ClientController extends Controller
                 'invoices' => $client->invoices()->count(),
                 'services' => $client->services()->count(),
                 'spks' => $client->spks()->count(),
+                'custom_docs' => $client->customDocs()->count(),
             ],
             'proposals' => $proposals->map(fn ($proposal): array => DocumentCatalog::proposal($proposal))->values(),
             'invoices' => $invoices->map(fn ($invoice): array => DocumentCatalog::invoice($invoice))->values(),
             'services' => $services->map(fn ($service): array => DocumentCatalog::service($service))->values(),
             'spks' => $spks->map(fn ($spk): array => DocumentCatalog::spk($spk))->values(),
+            'custom_docs' => $customDocs->map(fn ($doc): array => DocumentCatalog::customDoc($doc))->values(),
         ]);
     }
 

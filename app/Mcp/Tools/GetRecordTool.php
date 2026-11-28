@@ -17,7 +17,7 @@ use Laravel\Mcp\Server\Tools\Annotations\IsOpenWorld;
 use Laravel\Mcp\Server\Tools\Annotations\IsReadOnly;
 
 #[Name('get_record')]
-#[Description('Get one Kanjo record by id with its related records: a client includes its proposals, invoices, services, and SPKs; a proposal includes its invoices and SPKs; a service includes its invoices. A proposal, invoice, or SPK also returns its full content in every language. Get ids from search_records first.')]
+#[Description('Get one Kanjo record by id with its related records: a client includes its proposals, invoices, services, SPKs, and custom docs; a proposal includes its invoices and SPKs; a service includes its invoices. A proposal, invoice, SPK, or custom doc also returns its full content in every language. Get ids from search_records first.')]
 #[IsReadOnly]
 #[IsIdempotent]
 #[IsOpenWorld(false)]
@@ -34,7 +34,7 @@ class GetRecordTool extends Tool
 
         return DocumentApiBridge::run($request, fn (): mixed => app()->call([app($type->controller()), 'show'], [
             'request' => DocumentApiBridge::query(['limit' => $validated['limit'] ?? null]),
-            $type->value => $type->find((int) $validated['id']),
+            $type->parameter() => $type->find((int) $validated['id']),
         ]));
     }
 

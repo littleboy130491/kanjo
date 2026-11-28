@@ -82,6 +82,11 @@ class User extends Authenticatable implements FilamentUser, OAuthenticatable
         return $this->hasMany(Spk::class);
     }
 
+    public function customDocs()
+    {
+        return $this->hasMany(CustomDoc::class);
+    }
+
     /**
      * @return array<int, string>
      */

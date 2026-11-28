@@ -40,6 +40,9 @@ class DiscoveryController extends Controller
                 'GET /api/v1/spks',
                 'GET /api/v1/spks/{id}',
                 'PATCH /api/v1/spks/{id}',
+                'GET /api/v1/custom-docs',
+                'GET /api/v1/custom-docs/{id}',
+                'PATCH /api/v1/custom-docs/{id}',
                 'GET /api/v1/services',
                 'GET /api/v1/services/{id}',
                 'PATCH /api/v1/services/{id}',
@@ -48,9 +51,11 @@ class DiscoveryController extends Controller
                 'GET /api/v1/proposals/skeleton',
                 'GET /api/v1/invoices/skeleton',
                 'GET /api/v1/spks/skeleton',
+                'GET /api/v1/custom-docs/skeleton',
                 'POST /api/v1/proposals',
                 'POST /api/v1/invoices',
                 'POST /api/v1/spks',
+                'POST /api/v1/custom-docs',
                 'POST /api/v1/proposals/{id}/invoices',
                 'POST /api/v1/proposals/{id}/spks',
             ],
@@ -86,6 +91,11 @@ class DiscoveryController extends Controller
     public function spkSkeleton(): JsonResponse
     {
         return response()->json(Skeletons::spk());
+    }
+
+    public function customDocSkeleton(): JsonResponse
+    {
+        return response()->json(Skeletons::customDoc());
     }
 
     public function proposalContentDefaults(): JsonResponse

@@ -41,6 +41,11 @@ class Client extends Model
         return $this->hasMany(Spk::class);
     }
 
+    public function customDocs()
+    {
+        return $this->hasMany(CustomDoc::class);
+    }
+
     public function services()
     {
         return $this->hasMany(Service::class);

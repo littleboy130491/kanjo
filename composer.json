@@ -16,6 +16,7 @@
         "laravel/mcp": "^1.0",
         "laravel/passport": "^13.8",
         "laravel/tinker": "^2.10.1",
+        "league/html-to-markdown": "^5.1",
         "solution-forest/filament-translate-field": "^3.0",
         "spatie/browsershot": "^5.2",
         "spatie/laravel-activitylog": "^4.12",

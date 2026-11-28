@@ -144,7 +144,7 @@ class ContentResolver
 
             $resolved[$field] = match ($mode) {
                 'empty' => $this->emptyTranslations(),
-                'override' => $this->overrideRichText($spec['value'] ?? null),
+                'override' => $this->overrideSpkField($field, $spec['value'] ?? null),
                 default => $spk->getTranslations($field) ?: $this->emptyTranslations(),
             };
         }
@@ -205,6 +205,26 @@ class ContentResolver
 
         foreach ($this->locales() as $locale) {
             $translations[$locale] = MarkdownOrHtml::toHtml($this->localeString($value, $locale));
+        }
+
+        return $translations;
+    }
+
+    /**
+     * SPK subject is a plain text line (printed escaped on the page); the other SPK fields are rich text.
+     *
+     * @return array<string, string>
+     */
+    public function overrideSpkField(string $field, mixed $value): array
+    {
+        if ($field !== 'subject') {
+            return $this->overrideRichText($value);
+        }
+
+        $translations = [];
+
+        foreach ($this->locales() as $locale) {
+            $translations[$locale] = trim(strip_tags($this->localeString($value, $locale)));
         }
 
         return $translations;

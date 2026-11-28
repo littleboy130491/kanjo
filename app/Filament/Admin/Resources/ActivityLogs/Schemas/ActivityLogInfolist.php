@@ -4,19 +4,23 @@ namespace App\Filament\Admin\Resources\ActivityLogs\Schemas;
 
 use App\Filament\Admin\Resources\Clients\ClientResource;
 use App\Filament\Admin\Resources\Companies\CompanyResource;
+use App\Filament\Admin\Resources\CustomDocs\CustomDocResource;
 use App\Filament\Admin\Resources\Invoices\InvoiceResource;
 use App\Filament\Admin\Resources\Portfolios\PortfolioResource;
 use App\Filament\Admin\Resources\ProposalContentDefaults\ProposalContentDefaultResource;
 use App\Filament\Admin\Resources\Proposals\ProposalResource;
 use App\Filament\Admin\Resources\Services\ServiceResource;
+use App\Filament\Admin\Resources\Spks\SpkResource;
 use App\Filament\Admin\Resources\Users\UserResource;
 use App\Models\Client;
 use App\Models\Company;
+use App\Models\CustomDoc;
 use App\Models\Invoice;
 use App\Models\Portfolio;
 use App\Models\Proposal;
 use App\Models\ProposalContentDefault;
 use App\Models\Service;
+use App\Models\Spk;
 use App\Models\User;
 use Filament\Infolists\Components\KeyValueEntry;
 use Filament\Infolists\Components\TextEntry;
@@ -131,11 +135,13 @@ class ActivityLogInfolist
     protected const SUBJECT_LABEL_COLUMNS = [
         Client::class => ['name', 'email'],
         Company::class => ['company_name', 'brand_name'],
+        CustomDoc::class => ['document_number'],
         Invoice::class => ['document_number'],
         Portfolio::class => ['name'],
         Proposal::class => ['document_number'],
         ProposalContentDefault::class => ['name'],
         Service::class => ['name'],
+        Spk::class => ['document_number'],
         User::class => ['name', 'email'],
     ];
 
@@ -202,11 +208,13 @@ class ActivityLogInfolist
         return match ($subjectType) {
             Client::class => ClientResource::class,
             Company::class => CompanyResource::class,
+            CustomDoc::class => CustomDocResource::class,
             Invoice::class => InvoiceResource::class,
             Portfolio::class => PortfolioResource::class,
             Proposal::class => ProposalResource::class,
             ProposalContentDefault::class => ProposalContentDefaultResource::class,
             Service::class => ServiceResource::class,
+            Spk::class => SpkResource::class,
             User::class => UserResource::class,
             default => null,
         };

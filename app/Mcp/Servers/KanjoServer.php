@@ -2,6 +2,7 @@
 
 namespace App\Mcp\Servers;
 
+use App\Mcp\Tools\CreateCustomDocTool;
 use App\Mcp\Tools\CreateInvoiceFromProposalTool;
 use App\Mcp\Tools\CreateInvoiceTool;
 use App\Mcp\Tools\CreatePortfolioTool;
@@ -23,12 +24,12 @@ use Laravel\Mcp\Server\Attributes\Version;
 #[Name('Kanjo')]
 #[Version('1.0.0')]
 #[Instructions(<<<'TXT'
-    Kanjo is a web design agency's quotation and invoicing system. It issues proposals (quotations, numbered QUO/...), invoices (INV/...), and SPKs (work orders, SPK/...) from several issuing companies (brands) to clients.
+    Kanjo is a web design agency's quotation and invoicing system. It issues proposals (quotations, numbered QUO/...), invoices (INV/...), SPKs (work orders, SPK/...), and custom docs (free-form letters and notices, DOC/...) from several issuing companies (brands) to clients.
 
     Before creating or updating anything, call read_guide once and follow it.
 
     Rules:
-    - Never invent ids. Get company, client, proposal, invoice, service, and SPK ids from search_records or get_record.
+    - Never invent ids. Get company, client, proposal, invoice, service, SPK, and custom doc ids from search_records or get_record.
     - To create a document: get_skeleton, fill in every field, call the create tool with dry_run=true, fix any errors, then call it again with dry_run=false.
     - Created documents are published immediately and attributed to the signed-in Kanjo user. Give the user the public_url and pdf_url from the response.
     - To edit a document's content: get_record, change the current text, and send it back with mode=override in every language. An override replaces the whole field, and a language left out is blanked.
@@ -50,6 +51,7 @@ class KanjoServer extends Server
         CreateProposalTool::class,
         CreateInvoiceTool::class,
         CreateSpkTool::class,
+        CreateCustomDocTool::class,
         CreateInvoiceFromProposalTool::class,
         CreateSpkFromProposalTool::class,
         UpdateRecordTool::class,
