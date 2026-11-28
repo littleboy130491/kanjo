@@ -62,6 +62,11 @@ class Company extends Model
         return $this->hasMany(Spk::class);
     }
 
+    public function customDocs()
+    {
+        return $this->hasMany(CustomDoc::class);
+    }
+
     /**
      * @return array<int, array{name: string, role: string, photo: int|string|null}>
      */

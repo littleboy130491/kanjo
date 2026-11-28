@@ -70,6 +70,7 @@ class DocumentNumberGenerator
             'QUO' => 'proposals',
             'INV' => 'invoices',
             'SPK' => 'spks',
+            'DOC' => 'custom_docs',
             default => throw new \InvalidArgumentException("Unsupported document number type [{$type}]."),
         };
     }
