@@ -17,7 +17,7 @@ This is the canonical document. An integrating AI agent should **read this whole
 3. For **lookup**: section 6 recipes, then section 5 endpoints.
 4. For **create**: `GET` the matching `/skeleton`, dry-run, then create (section 7).
 
-Never invent `company_id`, `client_id`, `proposal_id`, `invoice_id`, `service_id`, or `spk_id`.
+Never invent `company_id`, `client_id`, `proposal_id`, `invoice_id`, `service_id`, `spk_id`, or custom doc ids.
 
 ---
 
@@ -39,12 +39,13 @@ Empty or wrong key → `401`. There is no Filament login and no per-user OAuth. 
 
 ```
 Company (issuing brand)
-  └── Proposal, Invoice, SPK  (company_id)
+  └── Proposal, Invoice, SPK, Custom doc  (company_id)
 
 Client (master record)
   ├── Proposal?   client_id optional
   ├── Invoice?    client_id optional
   ├── SPK?        client_id optional
+  ├── Custom doc? client_id optional
   └── Service     belongs to one client
 
 Service
@@ -55,7 +56,7 @@ Proposal ──has many── Invoice
 Proposal ──has many── SPK
 ```
 
-**Frozen snapshots:** documents store `client_company`, `client_name`, `client_email`, `client_phone`, `client_address` (SPK uses `client_pic_name` / `client_pic_role`). Editing the Client later does **not** change existing documents. Search `q=` on documents uses those snapshot fields, so a proposal can match “Rovela” even when `client_id` is null.
+**Frozen snapshots:** documents store `client_company`, `client_name`, `client_email`, `client_phone`, `client_address` (SPK and custom docs use `client_pic_name` / `client_pic_role`; custom docs also keep `client_email` / `client_phone`). Editing the Client later does **not** change existing documents. Search `q=` on documents uses those snapshot fields, so a proposal can match “Rovela” even when `client_id` is null.
 
 **Services vs invoices**
 
@@ -67,7 +68,7 @@ Proposal ──has many── SPK
 
 **Status enums**
 
-- Documents (`proposal` / `invoice` / `spk`): `draft` \| `published`  
+- Documents (`proposal` / `invoice` / `spk` / `custom_doc`): `draft` \| `published`  
   Draft public URLs 404 for clients. API **creates** are always `published`. Lookup returns both.
 - Invoice `payment_status`: `unpaid` \| `partially_paid` \| `paid` \| `overdue` \| `cancelled`
 - Service `status`: `on-going` \| `suspended` \| `terminated`
@@ -207,6 +208,26 @@ SPK summary:
 
 List endpoints return summaries only. Fetch the record by id for its content. Access credentials are never returned.
 
+### Custom docs
+
+A custom doc is a free-form document (letter, memo, statement, notice) with a title and one body field, numbered `DOC/...` and shown at `/docs/{slug}`.
+
+| Method | Path | Query / body |
+|---|---|---|
+| GET | `/custom-docs` | `q`, `client_id`, `company_id`, `status`, `limit` |
+| GET | `/custom-docs/{id}` | — |
+| PATCH | `/custom-docs/{id}` | partial update, **any author** |
+| GET | `/custom-docs/skeleton` | create template |
+| POST | `/custom-docs` | create |
+
+`q` matches `document_number`, `client_company`, `client_pic_name`, `title`.
+
+Custom doc summary:
+
+`type` (`custom_doc`), `id`, `document_number`, `status`, `client_id`, `company_id`, `client_company`, `client_pic_name`, `issue_date`, `title`, `content_format`, `public_url`, `pdf_url`
+
+`GET /custom-docs/{id}` also returns `titles` (`{ "en": ..., "id": ... }`), `client_pic_role`, `client_email`, `client_phone`, `client_address`, `company_name`, `company_pic_name`, `company_pic_role`, `company_address`, `activate_translation`, `notes`, and `content.content` as `{ "en": ..., "id": ... }`. The body is returned as stored: **Markdown source** when `content_format` is `markdown`, **HTML** when it is `rich_text`.
+
 ### Services
 
 | Method | Path | Query |
@@ -283,6 +304,7 @@ PATCH /services/{id}
 PATCH /proposals/{id}
 PATCH /invoices/{id}
 PATCH /spks/{id}
+PATCH /custom-docs/{id}
 PATCH /companies/{id}
 ```
 
@@ -299,6 +321,7 @@ Then the same body without `dry_run`.
 - `override` replaces the whole field. To change part of the text, `GET` the record first, edit its `content` value, and send every language back. A language left out is blanked.
 - Proposal `portfolio_ids` replaces the whole set of attached portfolio items. Send every id to keep; `[]` detaches all. Omit it to leave them unchanged.
 - Invoice `content.additional_info` modes: `override` or `empty` only. `items` replaces the whole list if sent.
+- Custom doc `content.content` modes: `override` or `empty` only. `title` replaces every language (a plain string is copied to both). Sending only `content_format` converts the stored body between Markdown and HTML; sending it with `content.content` stores the new body in that format.
 - `payment_status: paid` sets `paid_at` if it was empty.
 - Still **no DELETE**.
 
@@ -308,7 +331,7 @@ Then the same body without `dry_run`.
 
 Always: skeleton → fill → `dry_run: true` → create.
 
-Created documents are **always `published`**. Number format `{TYPE}/{NUM}/{ROMAN_MONTH}/{YY}/{SUFFIX}` e.g. `QUO/019/VIII/26/NEW`. TYPE is `QUO`, `INV`, or `SPK`. Suffix default `NEW`; from-proposal invoices use `DP` unless renewal.
+Created documents are **always `published`**. Number format `{TYPE}/{NUM}/{ROMAN_MONTH}/{YY}/{SUFFIX}` e.g. `QUO/019/VIII/26/NEW`. TYPE is `QUO`, `INV`, `SPK`, or `DOC` (custom docs). Suffix default `NEW`; from-proposal invoices use `DP` unless renewal.
 
 ### Content modes
 
@@ -332,9 +355,11 @@ Optional `template` on a `default` field looks up another defaults key (`ecommer
 **Proposal `content` keys (all required on POST):**  
 `brief`, `extra_content_brief`, `core_services`, `features`, `server`, `assets`, `security`, `support`, `additional_benefit`, `add_on`, `payment`, `terms_condition`, `additional_info`, `faq`, `our_process`, `about_us`, `video_testimonials`, `client_logos`, `offer_1_project_timeline`, `offer_2_project_timeline`
 
-**SPK `content` keys (all required):** `title`, `party_identification`, `subject`, `content`, `signature`
+**SPK `content` keys (all required):** `title`, `party_identification`, `subject`, `content`, `signature`. `subject` is one line of plain text (tags are stripped); the others are rich text.
 `title` / `party_identification` / `subject` / `content` / `signature` `default` copy SPK defaults and resolve placeholders once. Empty stored `title` or `party_identification` falls back to the auto-generated cover/party block, while empty `signature` falls back to the generated signing area:
 `spk_number`, `spk_date`, `client_company`, `client_pic_name`, `client_pic_role`, `client_address`, `company_name`, `company_pic_name`, `company_pic_role`, `company_address`, `proposal_number`, `proposal_date`, `offer_name`, `offer_price`, `offer_name_1`, `offer_price_1`, `offer_name_2`, `offer_price_2`, `offer_timeline`, `offer_timeline_1`, `offer_timeline_2`, `subject`
+
+**Custom doc** `POST /custom-docs`: `title` required (string or `{ "en", "id" }`, plain text). `content_format` `markdown` or `rich_text` (default). `content.content` mode `override` or `empty` (no defaults). With `markdown` the value is stored as the Markdown source and rendered on the public page and PDF; with `rich_text` Markdown or HTML is accepted and stored as HTML. Optional `company_pic_index` or `company_pic_name` + `company_pic_role`, `issue_date`, `activate_translation`. No create-from-proposal: send the proposal client as `client_id` or `client`.
 
 **Invoice content:** no defaults catalog. Standalone POST requires `items` and `content.additional_info` with mode `override` or `empty` only.
 
@@ -360,10 +385,10 @@ Send `client_id` **or** `client`:
 - `company_id` required on standalone creates
 - `service_id` optional on invoices only; services are not auto-created
 - Proposal `portfolio_ids` optional: ids of portfolio items (past projects) to show in the proposal. Through MCP, get ids from `search_portfolios` (add new ones with `create_portfolio`). Unknown or deleted ids are a `422`, also on dry-run.
-- `activate_translation` default `false` (proposals, invoices, and SPKs)
+- `activate_translation` default `false` (proposals, invoices, SPKs, and custom docs)
 - Currency: company `default_currency` or `IDR`
 - Proposal `tax_rate` default `11`; standalone invoice default `0`; from-proposal copies the proposal
-- `issue_date` / `spk_date` default today; proposal `valid_until` and invoice `due_date` default +30 days
+- `issue_date` / `spk_date` default today (custom docs too); proposal `valid_until` and invoice `due_date` default +30 days
 
 ### Dry-run
 
