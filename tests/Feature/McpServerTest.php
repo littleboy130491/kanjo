@@ -202,6 +202,7 @@ class McpServerTest extends TestCase
             'create_proposal',
             'create_invoice',
             'create_spk',
+            'create_custom_doc',
             'create_invoice_from_proposal',
             'create_spk_from_proposal',
             'update_record',
