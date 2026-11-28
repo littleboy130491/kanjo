@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\CustomDoc;
 use App\Models\Invoice;
 use App\Models\Proposal;
 use App\Models\Spk;
@@ -130,6 +131,45 @@ class PdfController extends Controller
         ]);
     }
 
+    public function customDoc(Request $request, string $slug): Response
+    {
+        /** @var CustomDoc|null $customDoc */
+        $customDoc = $request->attributes->get('document');
+
+        if (! $customDoc) {
+            abort(404);
+        }
+
+        $locale = $this->resolveLocale($request, $customDoc);
+        app()->setLocale($locale);
+
+        $customDoc->loadMissing(['company']);
+
+        DocumentViewLogger::record($customDoc, 'pdf');
+
+        $html = view('custom-docs.show', [
+            'customDoc' => $customDoc,
+            'locale' => $locale,
+            'slug' => $slug,
+            'pdf' => true,
+        ])->render();
+
+        $pdf = Browsershot::html($html)
+            ->noSandbox()
+            ->format('A4')
+            ->margins(10, 10, 10, 10)
+            ->showBackground()
+            ->pdf();
+
+        return response($pdf, 200, [
+            'Content-Type' => 'application/pdf',
+            'Content-Disposition' => 'attachment; filename="'.$this->buildFilename(
+                $customDoc->client_company,
+                $customDoc->document_number,
+            ).'"',
+        ]);
+    }
+
     private function buildFilename(?string $clientCompany, string $documentNumber): string
     {
         $company = Str::of($clientCompany ?: 'client')
@@ -145,7 +185,7 @@ class PdfController extends Controller
         return "{$company}-{$number}.pdf";
     }
 
-    private function resolveLocale(Request $request, Proposal|Invoice|Spk|null $document = null): string
+    private function resolveLocale(Request $request, Proposal|Invoice|Spk|CustomDoc|null $document = null): string
     {
         if (! ($document?->activate_translation)) {
             return config('app.locale', 'en');

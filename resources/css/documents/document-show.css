@@ -1052,7 +1052,90 @@ h3.offer_name {
     }
 }
 
+.custom-doc-document {
+    @apply px-0;
+}
+
+.custom-doc-content-section {
+    @apply pt-0;
+}
+
+.custom-doc-heading {
+    @apply mx-auto max-w-3xl pb-2 text-center md:pb-3;
+}
+
+.custom-doc-title {
+    @apply text-lg font-semibold uppercase leading-snug text-neutral-900;
+}
+
+.custom-doc-meta {
+    @apply mt-2 mb-0 text-sm text-neutral-600;
+}
+
+.custom-doc-recipient {
+    @apply mt-8 text-sm leading-relaxed text-neutral-700;
+}
+
+.custom-doc-recipient-label {
+    @apply mb-1 text-xs font-semibold uppercase tracking-wide text-neutral-500;
+}
+
+.custom-doc-recipient-name {
+    @apply font-semibold text-neutral-900;
+}
+
+.custom-doc-content {
+    @apply mt-8 text-[13px] leading-7 text-neutral-800;
+}
+
+.custom-doc-content table {
+    @apply my-4 w-full border-collapse text-left text-[13px];
+}
+
+.custom-doc-content th,
+.custom-doc-content td {
+    @apply border border-neutral-300 px-3 py-2 align-top;
+}
+
+.custom-doc-content th {
+    @apply bg-neutral-100 font-semibold text-neutral-900;
+}
+
+.custom-doc-content :where(pre) {
+    @apply my-4 overflow-x-auto whitespace-pre-wrap rounded bg-neutral-100 p-3 text-xs;
+}
+
+.custom-doc-content :where(code) {
+    @apply rounded bg-neutral-100 px-1 text-xs;
+}
+
+.custom-doc-content :where(pre code) {
+    @apply bg-transparent p-0;
+}
+
+.custom-doc-content :where(hr) {
+    @apply my-6 border-neutral-300;
+}
+
+.custom-doc-content :where(img) {
+    @apply h-auto max-w-full;
+}
+
 @media print {
+    .custom-doc-content table {
+        break-inside: auto;
+    }
+
+    .custom-doc-content thead {
+        display: table-header-group;
+    }
+
+    .custom-doc-content tr,
+    .custom-doc-content pre,
+    .custom-doc-content img {
+        break-inside: avoid;
+    }
+
     .document-frame {
         box-shadow: none;
     }
