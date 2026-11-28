@@ -17,7 +17,7 @@ use Laravel\Mcp\Server\Tools\Annotations\IsOpenWorld;
 use Laravel\Mcp\Server\Tools\Annotations\IsReadOnly;
 
 #[Name('get_skeleton')]
-#[Description('Get the create payload template for a proposal, invoice, or SPK, with every required field and content key. Fill it in and send it as payload to the matching create tool.')]
+#[Description('Get the create payload template for a proposal, invoice, SPK, or custom doc, with every required field and content key. Fill it in and send it as payload to the matching create tool.')]
 #[IsReadOnly]
 #[IsIdempotent]
 #[IsOpenWorld(false)]
@@ -26,13 +26,14 @@ class GetSkeletonTool extends Tool
     public function handle(Request $request): Response|ResponseFactory
     {
         $validated = $request->validate([
-            'type' => ['required', 'in:proposal,invoice,spk'],
+            'type' => ['required', 'in:proposal,invoice,spk,custom_doc'],
         ]);
 
         return DocumentApiBridge::run($request, fn (): mixed => match ($validated['type']) {
             'proposal' => app(DiscoveryController::class)->proposalSkeleton(),
             'invoice' => app(DiscoveryController::class)->invoiceSkeleton(),
             'spk' => app(DiscoveryController::class)->spkSkeleton(),
+            'custom_doc' => app(DiscoveryController::class)->customDocSkeleton(),
         });
     }
 
@@ -43,7 +44,7 @@ class GetSkeletonTool extends Tool
     {
         return [
             'type' => $schema->string()
-                ->enum(['proposal', 'invoice', 'spk'])
+                ->enum(['proposal', 'invoice', 'spk', 'custom_doc'])
                 ->required(),
         ];
     }

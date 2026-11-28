@@ -25,13 +25,14 @@ class ReadGuideTool extends Tool
 
         | REST endpoint | MCP tool |
         |---|---|
-        | `GET /companies`, `/clients`, `/proposals`, `/invoices`, `/spks`, `/services` | `search_records` with `type` |
+        | `GET /companies`, `/clients`, `/proposals`, `/invoices`, `/spks`, `/custom-docs`, `/services` | `search_records` with `type` |
         | `GET /{type}/{id}` | `get_record` |
         | `GET /content-defaults/proposal`, `/content-defaults/spk` | `get_content_defaults` |
-        | `GET /proposals/skeleton`, `/invoices/skeleton`, `/spks/skeleton` | `get_skeleton` |
+        | `GET /proposals/skeleton`, `/invoices/skeleton`, `/spks/skeleton`, `/custom-docs/skeleton` | `get_skeleton` |
         | `POST /proposals` | `create_proposal` |
         | `POST /invoices` | `create_invoice` |
         | `POST /spks` | `create_spk` |
+        | `POST /custom-docs` | `create_custom_doc` |
         | `POST /proposals/{id}/invoices` | `create_invoice_from_proposal` |
         | `POST /proposals/{id}/spks` | `create_spk_from_proposal` |
         | `PATCH /{type}/{id}` | `update_record` |
@@ -39,6 +40,7 @@ class ReadGuideTool extends Tool
         | (MCP only) add a portfolio item with an image | `create_portfolio` |
 
         - Proposal `portfolio_ids` take ids from `search_portfolios`.
+        - The record `type` for `/custom-docs` is `custom_doc` (in `search_records`, `get_record`, `update_record`, `get_skeleton`).
         - Send the JSON request body as `payload`. Pass `dry_run` as its own tool argument.
         - Skip the manual's auth and HTTP sections: you are signed in as a Kanjo user, and documents you create or update are attributed to that user (not `DOCUMENT_API_USER_ID`).
         - A 4xx in the manual comes back here as a tool error with the same JSON body.
