@@ -2,6 +2,7 @@
 
 namespace App\Services\DocumentApi;
 
+use App\Models\CustomDoc;
 use App\Models\Invoice;
 use App\Models\Proposal;
 use App\Models\Spk;
@@ -18,9 +19,11 @@ class DocumentApiResponse
             $document instanceof Proposal => 'proposal',
             $document instanceof Invoice => 'invoice',
             $document instanceof Spk => 'spk',
+            $document instanceof CustomDoc => 'custom_doc',
             default => throw new \InvalidArgumentException('Unsupported document type.'),
         };
 
+        $routePrefix = $type === 'custom_doc' ? 'docs' : $type;
         $slug = (string) $document->slug;
 
         return [
@@ -29,8 +32,8 @@ class DocumentApiResponse
                 'id' => $document->id,
                 'document_number' => $document->document_number,
                 'status' => $document->status?->value ?? $document->status,
-                'public_url' => $slug !== '' ? route($type.'.show', ['slug' => $slug]) : null,
-                'pdf_url' => $slug !== '' ? route('pdf.'.$type, ['slug' => $slug]) : null,
+                'public_url' => $slug !== '' ? route($routePrefix.'.show', ['slug' => $slug]) : null,
+                'pdf_url' => $slug !== '' ? route('pdf.'.$routePrefix, ['slug' => $slug]) : null,
                 'client_id' => $document->client_id,
             ],
         ];

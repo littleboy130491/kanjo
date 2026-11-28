@@ -2,10 +2,12 @@
 
 namespace App\Services\DocumentApi;
 
+use App\Enums\ContentFormat;
 use App\Enums\PaymentStatus;
 use App\Enums\ServiceStatus;
 use App\Models\Client;
 use App\Models\Company;
+use App\Models\CustomDoc;
 use App\Models\Invoice;
 use App\Models\Proposal;
 use App\Models\ProposalContentDefault;
@@ -13,6 +15,7 @@ use App\Models\Service;
 use App\Models\Spk;
 use App\Models\User;
 use App\Services\SpkTemplateRenderer;
+use App\Support\CustomDocContent;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Facades\DB;
 use Spatie\Activitylog\Facades\CauserResolver;
@@ -289,6 +292,65 @@ class DocumentUpdater
             $this->persist($spk, $updates, $author);
 
             return ['data' => DocumentCatalog::spk(Spk::query()->findOrFail($spk->id))];
+        });
+    }
+
+    /**
+     * @param  array<string, mixed>  $payload
+     * @return array<string, mixed>
+     */
+    public function customDoc(CustomDoc $doc, array $payload): array
+    {
+        $dryRun = (bool) ($payload['dry_run'] ?? false);
+        $author = DocumentApiAuthor::user();
+
+        if ($dryRun) {
+            return $this->dryRun('custom_doc', $doc->id, $this->previewKeys($payload));
+        }
+
+        return DB::transaction(function () use ($doc, $payload, $author): array {
+            $updates = ['updated_by' => $author->id];
+            $this->mergeDocumentMeta($updates, $payload);
+            $this->mergeSnapshot($updates, $payload, [
+                'client_company' => 'company',
+                'client_pic_name' => 'name',
+                'client_pic_role' => 'pic_role',
+                'client_email' => 'email',
+                'client_phone' => 'phone',
+                'client_address' => 'address',
+            ]);
+            $this->mergeScalars($updates, $payload, [
+                'company_id', 'client_id',
+                'company_name', 'company_pic_name', 'company_pic_role', 'company_address',
+            ]);
+
+            if (array_key_exists('activate_translation', $payload)) {
+                $updates['activate_translation'] = (bool) $payload['activate_translation'];
+            }
+
+            if (array_key_exists('title', $payload)) {
+                $updates['title'] = json_encode(CustomDocContentCatalog::title($payload['title']));
+            }
+
+            $currentFormat = $doc->contentFormat();
+            $format = ContentFormat::tryFrom((string) ($payload['content_format'] ?? '')) ?? $currentFormat;
+            $updates['content_format'] = $format->value;
+            $spec = data_get($payload, 'content.content');
+
+            if (is_array($spec) && isset($spec['mode'])) {
+                $updates['content'] = json_encode(CustomDocContentCatalog::content($spec, $format));
+            } elseif ($format !== $currentFormat) {
+                // Changing the format alone converts the stored body so the page renders the same text.
+                $updates['content'] = json_encode(CustomDocContent::convertTranslations(
+                    $doc->getTranslations('content'),
+                    $currentFormat,
+                    $format,
+                ));
+            }
+
+            $this->persist($doc, $updates, $author);
+
+            return ['data' => DocumentCatalog::customDoc(CustomDoc::query()->findOrFail($doc->id))];
         });
     }
 

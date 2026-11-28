@@ -115,6 +115,15 @@ class OpenApiSpec
                 '/proposals/skeleton' => ['get' => ['summary' => 'Proposal payload skeleton', 'responses' => ['200' => ['description' => 'OK']]]],
                 '/invoices/skeleton' => ['get' => ['summary' => 'Invoice payload skeleton', 'responses' => ['200' => ['description' => 'OK']]]],
                 '/spks/skeleton' => ['get' => ['summary' => 'SPK payload skeleton', 'responses' => ['200' => ['description' => 'OK']]]],
+                '/custom-docs/skeleton' => ['get' => ['summary' => 'Custom doc payload skeleton', 'responses' => ['200' => ['description' => 'OK']]]],
+                '/custom-docs' => [
+                    'get' => ['summary' => 'Search custom docs', 'responses' => ['200' => ['description' => 'OK']]],
+                    'post' => ['summary' => 'Create custom doc', 'responses' => ['200' => ['description' => 'Dry-run or created'], '422' => ['description' => 'Validation error']]],
+                ],
+                '/custom-docs/{id}' => [
+                    'get' => ['summary' => 'Show custom doc with content', 'responses' => ['200' => ['description' => 'OK'], '404' => ['description' => 'Not found']]],
+                    'patch' => ['summary' => 'Partial update custom doc (any author)', 'responses' => ['200' => ['description' => 'OK']]],
+                ],
                 '/proposals' => [
                     'get' => ['summary' => 'Search proposals', 'responses' => ['200' => ['description' => 'OK']]],
                     'post' => ['summary' => 'Create proposal', 'responses' => ['200' => ['description' => 'Dry-run or created'], '422' => ['description' => 'Validation error']]],

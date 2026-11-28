@@ -118,4 +118,41 @@ class Skeletons
             ],
         ];
     }
+    /**
+     * @return array<string, mixed>
+     */
+    public static function customDoc(): array
+    {
+        return [
+            'payload' => [
+                'dry_run' => true,
+                'company_id' => null,
+                'company_pic_index' => 0,
+                'client' => [
+                    'company' => '',
+                    'name' => '',
+                    'email' => '',
+                    'phone' => '',
+                    'address' => '',
+                    'pic_role' => '',
+                ],
+                'issue_date' => null,
+                'title' => ['en' => '', 'id' => ''],
+                'content_format' => 'markdown',
+                'content' => [
+                    'content' => ['mode' => 'override', 'value' => ['en' => '', 'id' => '']],
+                ],
+            ],
+            'content_fields' => CustomDocContentCatalog::FIELD_KEYS,
+            'content_formats' => ['rich_text', 'markdown'],
+            'notes' => [
+                'A custom doc is a free-form document (letter, memo, statement) numbered DOC/... and published at /docs/{slug}.',
+                'title is required: a string (copied to en and id) or { "en": "", "id": "" }. Plain text only.',
+                'content.content mode is override or empty; there are no content defaults.',
+                'content_format markdown stores the Markdown source as sent. rich_text (default) accepts Markdown or HTML and stores HTML.',
+                'company_pic_index is 0-based from GET /api/v1/companies/{id}. Or send company_pic_name + company_pic_role.',
+                'issue_date defaults to today. activate_translation default false; set true to honor ?lang= on the public page.',
+            ],
+        ];
+    }
 }

@@ -3,6 +3,7 @@
 namespace App\Services\DocumentApi;
 
 use App\Models\Client;
+use App\Models\CustomDoc;
 use App\Models\Invoice;
 use App\Models\Proposal;
 use App\Models\Service;
@@ -264,6 +265,56 @@ class DocumentCatalog
             'activate_translation' => (bool) $spk->activate_translation,
             'notes' => $spk->notes ?? [],
             'content' => $content,
+        ];
+    }
+
+    /**
+     * @return array<string, mixed>
+     */
+    public static function customDoc(CustomDoc $doc): array
+    {
+        $slug = (string) $doc->slug;
+
+        return [
+            'type' => 'custom_doc',
+            'id' => $doc->id,
+            'document_number' => $doc->document_number,
+            'status' => $doc->status?->value ?? $doc->status,
+            'client_id' => $doc->client_id,
+            'company_id' => $doc->company_id,
+            'client_company' => $doc->client_company,
+            'client_pic_name' => $doc->client_pic_name,
+            'issue_date' => optional($doc->issue_date)?->toDateString(),
+            'title' => $doc->titleText(config('app.locale', 'en')),
+            'content_format' => $doc->contentFormat()->value,
+            'public_url' => $slug !== '' ? route('docs.show', ['slug' => $slug]) : null,
+            'pdf_url' => $slug !== '' ? route('pdf.docs', ['slug' => $slug]) : null,
+        ];
+    }
+
+    /**
+     * Content is returned as stored: HTML for rich_text docs, Markdown source for markdown docs.
+     *
+     * @return array<string, mixed>
+     */
+    public static function customDocDetail(CustomDoc $doc): array
+    {
+        return [
+            ...self::customDoc($doc),
+            'titles' => self::translations($doc, 'title', ''),
+            'client_pic_role' => $doc->client_pic_role,
+            'client_email' => $doc->client_email,
+            'client_phone' => $doc->client_phone,
+            'client_address' => $doc->client_address,
+            'company_name' => $doc->company_name,
+            'company_pic_name' => $doc->company_pic_name,
+            'company_pic_role' => $doc->company_pic_role,
+            'company_address' => $doc->company_address,
+            'activate_translation' => (bool) $doc->activate_translation,
+            'notes' => $doc->notes ?? [],
+            'content' => [
+                'content' => self::translations($doc, 'content', ''),
+            ],
         ];
     }
 
