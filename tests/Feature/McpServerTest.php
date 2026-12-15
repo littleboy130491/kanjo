@@ -555,6 +555,43 @@ class McpServerTest extends TestCase
         $this->assertSame(0, Media::query()->count());
     }
 
+    public function test_create_portfolio_rejects_a_cut_off_image_in_the_dry_run_and_stores_nothing(): void
+    {
+        Storage::fake('public');
+        mt_srand(7);
+        $image = imagecreatetruecolor(60, 80);
+        for ($x = 0; $x < 60; $x++) {
+            for ($y = 0; $y < 80; $y++) {
+                imagesetpixel($image, $x, $y, mt_rand(0, 0xFFFFFF));
+            }
+        }
+        ob_start();
+        imagewebp($image, null, 80);
+        $webp = (string) ob_get_clean();
+
+        // A cut-off upload keeps its header, so the image type and size still read correctly.
+        $cutOff = substr($webp, 0, (int) (strlen($webp) * 0.89));
+        $this->assertSame([60, 80], array_slice((array) getimagesizefromstring($cutOff), 0, 2));
+
+        $arguments = [
+            'name' => 'Cut-off Upload',
+            'url_link' => 'https://cut-off.example.test',
+            'image_base64' => base64_encode($cutOff),
+        ];
+
+        KanjoServer::actingAs($this->editor)
+            ->tool(CreatePortfolioTool::class, [...$arguments, 'dry_run' => true])
+            ->assertHasErrors(['incomplete or corrupt', number_format(strlen($cutOff)).' bytes received']);
+
+        KanjoServer::actingAs($this->editor)
+            ->tool(CreatePortfolioTool::class, $arguments)
+            ->assertHasErrors(['incomplete or corrupt']);
+
+        $this->assertSame(0, Portfolio::query()->count());
+        $this->assertSame(0, Media::query()->count());
+        $this->assertSame([], Storage::disk('public')->allFiles());
+    }
+
     public function test_proposal_portfolios_can_be_set_on_create_and_update_and_read_back(): void
     {
         $first = Portfolio::query()->create(['name' => 'First Project']);

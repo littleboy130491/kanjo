@@ -6,12 +6,14 @@ use App\Mcp\Support\DocumentApiBridge;
 use App\Mcp\Tools\Concerns\PresentsPortfolios;
 use App\Models\Portfolio;
 use Awcodes\Curator\CuratorUtils;
+use Awcodes\Curator\Facades\Glide;
 use Awcodes\Curator\Models\Media;
 use Illuminate\Contracts\JsonSchema\JsonSchema;
 use Illuminate\JsonSchema\Types\Type;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 use Illuminate\Validation\ValidationException;
+use Intervention\Image\Exceptions\DecoderException;
 use Laravel\Mcp\Request;
 use Laravel\Mcp\Response;
 use Laravel\Mcp\ResponseFactory;
@@ -117,6 +119,18 @@ class CreatePortfolioTool extends Tool
 
         if (! is_array($info) || ! isset(self::IMAGE_TYPES[$mime])) {
             throw ValidationException::withMessages(['image_base64' => 'The image must be a PNG, JPEG, GIF, WebP or AVIF file.']);
+        }
+
+        // getimagesizefromstring() reads only the header, so a cut-off upload passes it. Curator decodes the
+        // whole file on import, so decode it here with the same image manager: the dry run then fails the way
+        // the save would, and nothing is written to the media disk.
+        try {
+            Glide::getServer()->getApi()->getImageManager()->read($bytes);
+        } catch (DecoderException) {
+            throw ValidationException::withMessages(['image_base64' => sprintf(
+                'The image could not be decoded (%s bytes received). The file is incomplete or corrupt, or its format cannot be read on this server. Send the complete file again, or use image_url.',
+                number_format(strlen($bytes)),
+            )]);
         }
 
         return ['bytes' => $bytes, 'mime' => $mime, 'ext' => self::IMAGE_TYPES[$mime], 'width' => $info[0], 'height' => $info[1]];
