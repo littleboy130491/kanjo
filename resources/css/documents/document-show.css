@@ -1101,6 +1101,11 @@ h3.offer_name {
     @apply bg-neutral-100 font-semibold text-neutral-900;
 }
 
+.custom-doc-content :where(th, td) > :where(p:last-child) {
+    @apply mb-0;
+    min-height: 0;
+}
+
 .custom-doc-content :where(pre) {
     @apply my-4 overflow-x-auto whitespace-pre-wrap rounded bg-neutral-100 p-3 text-xs;
 }
@@ -1258,6 +1263,37 @@ h3.offer_name {
 
     .document-view.spk-document .spk-content h3:first-of-type {
         margin-top: 1rem;
+    }
+
+    .document-view.custom-doc-document {
+        @apply pt-0 pb-0;
+    }
+
+    .document-view.custom-doc-document .document-section-pad {
+        @apply pb-6;
+    }
+
+    /* The layout keeps every <section> on one page. The whole body is one section here, so let it flow. */
+    .document-view.custom-doc-document .custom-doc-content-section {
+        @apply pb-0;
+        break-inside: auto;
+        page-break-inside: auto;
+    }
+
+    .document-view.custom-doc-document :is(.custom-doc-recipient, .custom-doc-content) {
+        @apply mt-6;
+    }
+
+    .document-view.custom-doc-document .custom-doc-content {
+        line-height: 1.7;
+    }
+
+    .document-view .custom-doc-heading,
+    .document-view .custom-doc-content :is(h1, h2, h3, h4, h5, h6) {
+        break-after: avoid;
+        page-break-after: avoid;
+        break-inside: avoid;
+        page-break-inside: avoid;
     }
 
     .document-view .allow-page-break {
