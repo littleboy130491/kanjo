@@ -216,6 +216,36 @@ class CustomDocTest extends TestCase
         ]);
     }
 
+    public function test_pdf_body_may_flow_on_from_the_header_instead_of_starting_a_new_page(): void
+    {
+        $this->withoutVite();
+        $doc = $this->makeDoc($this->makeCompany());
+
+        $html = view('custom-docs.show', [
+            'customDoc' => $doc,
+            'locale' => 'en',
+            'slug' => $doc->slug,
+            'pdf' => false,
+        ])->render();
+
+        // The shared layout keeps every section on one page, so the body section needs the override below.
+        $this->assertStringContainsString('section { break-inside: avoid; }', $html);
+        $this->assertMatchesRegularExpression('/class="[^"]*\bdocument-view\b[^"]*\bcustom-doc-document\b/', $html);
+        $this->assertMatchesRegularExpression('/<section class="[^"]*\bcustom-doc-content-section\b(?![^"]*avoid-page-break)/', $html);
+
+        $css = (string) file_get_contents(resource_path('css/documents/document-show.css'));
+        $printCss = substr($css, (int) strpos($css, '@media print'));
+
+        $this->assertMatchesRegularExpression(
+            '/\.document-view\.custom-doc-document \.custom-doc-content-section \{[^}]*break-inside: auto;/',
+            $printCss,
+        );
+        $this->assertMatchesRegularExpression(
+            '/\.document-view \.custom-doc-content :is\(h1, h2, h3, h4, h5, h6\) \{[^}]*break-after: avoid;/',
+            $printCss,
+        );
+    }
+
     public function test_document_number_url_and_session_key_resolve_the_doc(): void
     {
         $this->withoutVite();
