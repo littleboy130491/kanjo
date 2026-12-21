@@ -19,7 +19,7 @@ use Laravel\Mcp\Server\Tools\Annotations\IsOpenWorld;
 use Laravel\Mcp\Server\Tools\Annotations\IsReadOnly;
 
 #[Name('update_record')]
-#[Description('Partially update an existing company, client, service, proposal, invoice, SPK, or custom doc. Send only the fields to change. An override replaces the whole content field, so call get_record first and resend the text you are keeping, in every language. Editing a client does not change client details already frozen on its documents. Nothing can be deleted. Dry-run first.')]
+#[Description('Partially update an existing company, client, service, proposal, invoice, SPK, or custom doc. Send only the fields to change. To renumber an invoice, proposal, SPK or custom doc, set payload.document_number to the full display number. This preserves the URL and monthly sequence. An override replaces the whole content field, so call get_record first and resend the text you are keeping, in every language. Editing a client does not change client details already frozen on its documents. Nothing can be deleted. Dry-run first.')]
 #[IsReadOnly(false)]
 #[IsDestructive]
 #[IsIdempotent]
@@ -40,8 +40,13 @@ class UpdateRecordTool extends Tool
             $record = $type->find((int) $validated['id']);
             DocumentApiBridge::authorize($request, 'update', $record);
 
+            $document = match ($type) {
+                RecordType::Invoice, RecordType::Proposal, RecordType::Spk, RecordType::CustomDoc => $record,
+                default => null,
+            };
+
             return app()->call([app($type->controller()), 'update'], [
-                'request' => DocumentApiBridge::form($type->updateRequest(), DocumentApiBridge::payload($request)),
+                'request' => DocumentApiBridge::form($type->updateRequest(), DocumentApiBridge::payload($request), $document),
                 $type->parameter() => $record,
             ]);
         });
@@ -59,7 +64,7 @@ class UpdateRecordTool extends Tool
             'id' => $schema->integer()
                 ->description('Record id from search_records or get_record.')
                 ->required(),
-            ...$this->payloadSchema($schema, 'Only the fields to change, e.g. {"payment_status": "paid"} on an invoice or {"renewal_date": "2027-02-15"} on a service, or {"portfolio_ids": [4, 9]} on a proposal (replaces the attached portfolio items; ids from search_portfolios). Document content keys still need a mode. See read_guide section 6D.'),
+            ...$this->payloadSchema($schema, 'Only the fields to change, e.g. {"document_number": "INV/042/XII/26/REV"} to override the displayed number, {"payment_status": "paid"} on an invoice or {"renewal_date": "2027-02-15"} on a service, or {"portfolio_ids": [4, 9]} on a proposal (replaces the attached portfolio items; ids from search_portfolios). Document content keys still need a mode. See read_guide section 6D.'),
         ];
     }
 }

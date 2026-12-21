@@ -9,6 +9,24 @@ use Illuminate\Validation\Rule;
 
 abstract class DocumentApiRequest extends FormRequest
 {
+    /** @return array<string, mixed> */
+    protected function validationRules(): array
+    {
+        $rules = parent::validationRules();
+        $document = $this->attributes->get('mcp_document');
+        if ($document !== null) {
+            $rules['document_number_raw'] = ['missing'];
+            $rules['document_number_override'] = ['missing'];
+            $rules['document_number_suffix'] = ['missing'];
+            $rules['document_number'] = [
+                'bail', 'sometimes', 'required', 'string', 'max:255', 'not_regex:/^\s|\s$|[[:cntrl:]]/u',
+                Rule::unique($document->getTable(), 'document_number')->ignore($document),
+            ];
+        }
+
+        return $rules;
+    }
+
     public function authorize(): bool
     {
         return true;

@@ -106,12 +106,16 @@ class DocumentApiBridge
      * @param  array<string, mixed>  $payload
      * @return TRequest
      */
-    public static function form(string $class, array $payload): FormRequest
+    public static function form(string $class, array $payload, ?Model $document = null): FormRequest
     {
         $request = $class::create('/', 'POST', server: [
             'CONTENT_TYPE' => 'application/json',
             'HTTP_ACCEPT' => 'application/json',
         ], content: self::json($payload));
+
+        if ($document !== null) {
+            $request->attributes->set('mcp_document', $document);
+        }
 
         $request->setContainer(app())->setRedirector(app('redirect'));
         $request->validateResolved();

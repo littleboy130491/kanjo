@@ -317,6 +317,48 @@ class McpServerTest extends TestCase
         $this->assertNull($proposal->refresh()->valid_until);
     }
 
+    public function test_mcp_can_preview_and_override_document_numbers_without_changing_links_or_sequences(): void
+    {
+        KanjoServer::actingAs($this->editor)
+            ->tool(CreateProposalTool::class, ['payload' => $this->proposalPayload()])
+            ->assertHasNoErrors();
+        $proposal = Proposal::query()->sole();
+
+        KanjoServer::actingAs($this->editor)
+            ->tool(CreateInvoiceFromProposalTool::class, ['proposal_id' => $proposal->id, 'payload' => []])
+            ->assertHasNoErrors();
+        $invoice = Invoice::query()->sole();
+
+        KanjoServer::actingAs($this->editor)
+            ->tool(CreateSpkFromProposalTool::class, ['proposal_id' => $proposal->id, 'payload' => [
+                'content' => [
+                    'title' => ['mode' => 'empty'],
+                    'party_identification' => ['mode' => 'empty'],
+                    'subject' => ['mode' => 'override', 'value' => 'Subject'],
+                    'content' => ['mode' => 'override', 'value' => 'Body'],
+                    'signature' => ['mode' => 'empty'],
+                ],
+            ]])
+            ->assertHasNoErrors();
+        $spk = Spk::query()->sole();
+
+        foreach (['invoice' => $invoice, 'proposal' => $proposal, 'spk' => $spk] as $type => $record) {
+            $original = $record->document_number;
+            $slug = $record->slug;
+            $raw = $record->document_number_raw;
+            $number = $original.'-REV';
+            $args = ['type' => $type, 'id' => $record->id, 'payload' => ['document_number' => $number]];
+            KanjoServer::actingAs($this->editor)->tool(UpdateRecordTool::class, $args + ['dry_run' => true])
+                ->assertHasNoErrors()
+                ->assertStructuredContent(fn ($json) => $json->where('would_update.fields', ['document_number'])->etc());
+            $this->assertSame($original, $record->refresh()->document_number);
+            KanjoServer::actingAs($this->editor)->tool(UpdateRecordTool::class, $args)->assertHasNoErrors();
+            $this->assertSame($number, $record->refresh()->document_number);
+            $this->assertSame($slug, $record->slug);
+            $this->assertSame($raw, $record->document_number_raw);
+        }
+    }
+
     public function test_get_record_returns_full_document_content_without_credentials(): void
     {
         KanjoServer::actingAs($this->editor)

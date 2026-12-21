@@ -95,7 +95,7 @@ If you need services with `renewal_date` in February, `GET /services?limit=100` 
 5. `empty` stores blank; does not copy defaults.
 6. Always `dry_run: true` before a real create or PATCH.
 7. Do not send `access_username`, `access_password`, or `user_id`. Create always publishes (`status` ignored on POST). PATCH may set `status` to `draft` or `published`.
-8. Do not send `document_number` or `slug` (auto-generated; not overridable via API).
+8. Never send `slug`. Numbers are automatic on creation. Only MCP `update_record` for `invoice`, `proposal`, `spk` or `custom_doc` accepts `payload.document_number` (full display number, e.g. `INV/042/XII/26/REV`, unique within the type, max 255 characters). Dry-run first. This leaves the monthly counter and public URL unchanged. Do not send raw, suffix or override fields. REST does not accept number edits.
 9. Give humans `public_url` from the response. Do not invent document credentials (they use the site’s global document login).
 10. Draft lookup rows are not client-visible until someone publishes them in Filament.
 

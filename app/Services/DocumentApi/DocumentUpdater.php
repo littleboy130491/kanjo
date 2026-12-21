@@ -423,6 +423,8 @@ class DocumentUpdater
      */
     private function mergeDocumentMeta(array &$updates, array $payload, string $dateColumn = 'issue_date', array $extraDates = []): void
     {
+        $this->mergeScalars($updates, $payload, ['document_number']);
+
         if (array_key_exists($dateColumn, $payload) && filled($payload[$dateColumn])) {
             $updates[$dateColumn] = $payload[$dateColumn];
         }

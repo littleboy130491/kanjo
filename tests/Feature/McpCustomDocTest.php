@@ -201,6 +201,26 @@ class McpCustomDocTest extends TestCase
             ->exists());
     }
 
+    public function test_custom_doc_number_edits_reject_duplicates_and_internal_fields(): void
+    {
+        foreach ([1, 2] as $i) {
+            KanjoServer::actingAs($this->editor)->tool(CreateCustomDocTool::class, ['payload' => $this->payload()])
+                ->assertHasNoErrors();
+        }
+        [$doc, $other] = CustomDoc::query()->orderBy('id')->get();
+        $args = ['type' => 'custom_doc', 'id' => $doc->id];
+        foreach ([['document_number' => $other->document_number], ['document_number' => '  '],
+            ['document_number_raw' => 99], ['document_number_override' => true]] as $invalid) {
+            KanjoServer::actingAs($this->editor)->tool(UpdateRecordTool::class, $args + ['payload' => $invalid])
+                ->assertHasErrors([array_key_first($invalid)]);
+        }
+        $args['payload'] = ['document_number' => 'DOC/045/XII/26/REV'];
+        KanjoServer::actingAs($this->editor)->tool(UpdateRecordTool::class, $args)->assertHasNoErrors();
+        $this->assertSame('DOC/045/XII/26/REV', $doc->refresh()->document_number);
+        $this->assertTrue($doc->document_number_override);
+        KanjoServer::actingAs($this->editor)->tool(UpdateRecordTool::class, $args)->assertHasNoErrors();
+    }
+
     public function test_changing_only_the_format_converts_the_stored_body(): void
     {
         KanjoServer::actingAs($this->editor)
