@@ -115,12 +115,14 @@ The inspector walks through the same OAuth flow against your local `APP_URL`.
 | `create_proposal`, `create_invoice`, `create_spk` | Create published documents (dry-run first) |
 | `create_invoice_from_proposal`, `create_spk_from_proposal` | Create from an existing proposal |
 | `update_record` | Partial update of any record (dry-run first) |
+| `create_service` | Create a service; the dry run lists services with the same domain |
+| `delete_service` | Move a service to the Trash (restore it in the admin panel) |
 
 Rules:
 
 - Documents are **published immediately** and authored by the user who connected.
 - Creates and updates follow the same role permissions as the admin panel. For example, an Editor cannot update companies.
-- Nothing can be deleted through MCP. Use the admin panel.
+- Only services can be deleted through MCP, by roles that may delete them in the admin panel (not Editors). Delete anything else in the admin panel.
 
 ---
 

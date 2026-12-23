@@ -19,7 +19,7 @@ use Laravel\Mcp\Server\Tools\Annotations\IsOpenWorld;
 use Laravel\Mcp\Server\Tools\Annotations\IsReadOnly;
 
 #[Name('update_record')]
-#[Description('Partially update an existing company, client, service, proposal, invoice, SPK, or custom doc. Send only the fields to change. To renumber an invoice, proposal, SPK or custom doc, set payload.document_number to the full display number. This preserves the URL and monthly sequence. An override replaces the whole content field, so call get_record first and resend the text you are keeping, in every language. Editing a client does not change client details already frozen on its documents. Nothing can be deleted. Dry-run first.')]
+#[Description('Partially update an existing company, client, service, proposal, invoice, SPK, or custom doc. Send only the fields to change. To renumber an invoice, proposal, SPK or custom doc, set payload.document_number to the full display number. This preserves the URL and monthly sequence. An override replaces the whole content field, so call get_record first and resend the text you are keeping, in every language. Editing a client does not change client details already frozen on its documents. Dry-run first.')]
 #[IsReadOnly(false)]
 #[IsDestructive]
 #[IsIdempotent]

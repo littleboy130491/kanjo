@@ -38,11 +38,14 @@ class ReadGuideTool extends Tool
         | `PATCH /{type}/{id}` | `update_record` |
         | (MCP only) list portfolio items | `search_portfolios` |
         | (MCP only) add a portfolio item with an image | `create_portfolio` |
+        | (MCP only) create a service | `create_service` |
+        | (MCP only) move a service to the Trash | `delete_service` |
 
         - Proposal `portfolio_ids` take ids from `search_portfolios`.
         - The record `type` for `/custom-docs` is `custom_doc` (in `search_records`, `get_record`, `update_record`, `get_skeleton`).
         - Send the JSON request body as `payload`. Pass `dry_run` as its own tool argument.
         - Skip the manual's auth and HTTP sections: you are signed in as a Kanjo user, and documents you create or update are attributed to that user (not `DOCUMENT_API_USER_ID`).
+        - The manual says services cannot be created and nothing can be deleted. Through MCP, services can be created and deleted with the tools above; other records still cannot be deleted. Dry-run a delete and get the user's confirmation first.
         - A 4xx in the manual comes back here as a tool error with the same JSON body.
 
         ---

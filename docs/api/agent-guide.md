@@ -75,8 +75,8 @@ Proposal ──has many── SPK
 
 **What this API cannot do**
 
-- **Delete** anything (`DELETE` → 405). Use Filament to delete/soft-delete.
-- Create services (PATCH existing services only). Create clients only as a side effect of document create, or PATCH existing clients.
+- **Delete** anything (`DELETE` → 405). Use Filament to delete/soft-delete. (MCP only: `delete_service`.)
+- Create services (PATCH existing services only; MCP only: `create_service`). Create clients only as a side effect of document create, or PATCH existing clients.
 - Filter lists by month/year of a date field (no `renewal_month=2`). Fetch then filter in the agent
 - Paginate with `offset` / `cursor` / `page`. Lists are **newest `id` first**, `limit` default **50**, max **100**
 - Return document HTML bodies or passwords
@@ -236,13 +236,15 @@ Custom doc summary:
 | GET | `/services/{id}` | — |
 | PATCH | `/services/{id}` | partial update, any client’s service |
 
-**No POST create** for services. PATCH existing only.
+**No POST create or DELETE** for services over REST. Through MCP, use `create_service` and `delete_service` (moves it to the Trash).
 
 Service summary:
 
 `type`, `id`, `name`, `domain`, `start_date`, `renewal_date`, `price`, `currency`, `status`, `client_id`, `invoices_count`
 
-`GET /services/{id}` adds `invoices[]` and `proposal_ids[]`.
+`GET /services/{id}` adds `notes[]` (`{ "note": "..." }`), `invoices[]` and `proposal_ids[]`.
+
+PATCH: dates are `YYYY-MM-DD` or `null`; `price` cannot be `null`; `notes` replaces the whole list, so send every note to keep.
 
 There is **no** `due_date` on services. Recurring timing is `renewal_date`.
 
@@ -323,7 +325,7 @@ Then the same body without `dry_run`.
 - Invoice `content.additional_info` modes: `override` or `empty` only. `items` replaces the whole list if sent.
 - Custom doc `content.content` modes: `override` or `empty` only. `title` replaces every language (a plain string is copied to both). Sending only `content_format` converts the stored body between Markdown and HTML; sending it with `content.content` stores the new body in that format.
 - `payment_status: paid` sets `paid_at` if it was empty.
-- Still **no DELETE**.
+- Still **no DELETE** (MCP only: `delete_service`).
 
 ---
 

@@ -7,8 +7,10 @@ use App\Mcp\Tools\CreateInvoiceFromProposalTool;
 use App\Mcp\Tools\CreateInvoiceTool;
 use App\Mcp\Tools\CreatePortfolioTool;
 use App\Mcp\Tools\CreateProposalTool;
+use App\Mcp\Tools\CreateServiceTool;
 use App\Mcp\Tools\CreateSpkFromProposalTool;
 use App\Mcp\Tools\CreateSpkTool;
+use App\Mcp\Tools\DeleteServiceTool;
 use App\Mcp\Tools\GetContentDefaultsTool;
 use App\Mcp\Tools\GetRecordTool;
 use App\Mcp\Tools\GetSkeletonTool;
@@ -35,10 +37,14 @@ use Laravel\Mcp\Server\Attributes\Version;
     - To edit a document's content: get_record, change the current text, and send it back with mode=override in every language. An override replaces the whole field, and a language left out is blanked.
     - Documents store a frozen copy of the client's details. Editing a client does not change existing documents.
     - Portfolio items (past projects shown in proposals) use search_portfolios and create_portfolio. Send a local screenshot as image_base64 with image_filename; dry-run first. Attach them to a proposal with portfolio_ids on create_proposal or update_record.
-    - Nothing can be deleted through this server.
+    - Services (hosting, domains, maintenance) use create_service, update_record type=service, and delete_service. Dry-run first. Delete only after the user confirms; it moves the service to the Trash.
+    - Nothing except services can be deleted through this server.
     TXT)]
 class KanjoServer extends Server
 {
+    /** One page for every tool: some MCP clients do not ask for the next page. */
+    public int $defaultPaginationLength = 50;
+
     /**
      * @var array<int, class-string<\Laravel\Mcp\Server\Tool>>
      */
@@ -57,5 +63,7 @@ class KanjoServer extends Server
         UpdateRecordTool::class,
         SearchPortfoliosTool::class,
         CreatePortfolioTool::class,
+        CreateServiceTool::class,
+        DeleteServiceTool::class,
     ];
 }

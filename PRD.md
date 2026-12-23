@@ -714,9 +714,9 @@ Model Context Protocol server so a Kanjo user can look up records and create doc
 **Access:**
 - Only users who can access the admin panel (`canAccessPanel`) can authorize or call the server (403 otherwise).
 - Reads (search, get, skeletons, content defaults, guide) are open to any such user. Company lookups must stay open because editors need `company_id` to create documents.
-- Creates and updates check the same Shield policies as the panel (`create`/`update` on the model). Models without a policy are allowed, as in Filament.
+- Creates, updates, and service deletes check the same Shield policies as the panel (`create`/`update`/`delete` on the model). Models without a policy are allowed, as in Filament.
 
-**Author:** documents are created and updated as the connected user (`user_id` / `updated_by`), not `DOCUMENT_API_USER_ID`. All other API rules apply: always `published` on create, no per-document credentials, no delete. Proposal, invoice, and SPK updates are saved through the models, so they appear in the activity log under that user.
+**Author:** documents are created and updated as the connected user (`user_id` / `updated_by`), not `DOCUMENT_API_USER_ID`. All other API rules apply: always `published` on create, no per-document credentials, no delete of documents. Proposal, invoice, SPK, and service updates are saved through the models, so they appear in the activity log under that user.
 
 **Rate limit:** 120 requests per minute (MCP sessions add protocol calls such as `initialize` and `tools/list`).
 
@@ -735,6 +735,8 @@ Model Context Protocol server so a Kanjo user can look up records and create doc
 | `create_invoice_from_proposal` (`proposal_id`) | `POST /api/v1/proposals/{id}/invoices` |
 | `create_spk_from_proposal` (`proposal_id`) | `POST /api/v1/proposals/{id}/spks` |
 | `update_record` (`type`, `id`) | `PATCH /api/v1/{type}/{id}` |
+| `create_service` | MCP only. Dry run lists services with the same domain |
+| `delete_service` (`id`) | MCP only. Soft delete, restorable from Services → Trash |
 
 Write tools take the REST JSON body as `payload` and a separate `dry_run` boolean. API errors (422 body with `errors`, `missing_content_fields`, `hint`; unknown ids; policy denials) are returned as MCP tool errors so the agent can correct itself.
 

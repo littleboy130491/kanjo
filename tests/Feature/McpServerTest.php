@@ -208,6 +208,8 @@ class McpServerTest extends TestCase
             'update_record',
             'search_portfolios',
             'create_portfolio',
+            'create_service',
+            'delete_service',
         ], array_column($tools, 'name'));
 
         $response = $this->postJson('/mcp', $this->rpc('tools/call', [
