@@ -48,7 +48,7 @@ class ServiceController extends Controller
             ->values();
 
         return response()->json([
-            'data' => DocumentCatalog::service($service),
+            'data' => [...DocumentCatalog::service($service), 'notes' => $service->notes ?? []],
             'invoices' => $invoices->map(fn ($invoice): array => DocumentCatalog::invoice($invoice))->values(),
             'proposal_ids' => $proposalIds,
         ]);

@@ -60,6 +60,10 @@ class DocumentUpdater
             'name', 'domain', 'start_date', 'renewal_date', 'currency', 'client_id',
         ]));
 
+        if (array_key_exists('currency', $attributes) && blank($attributes['currency'])) {
+            $attributes['currency'] = 'IDR';
+        }
+
         if (array_key_exists('status', $payload)) {
             $attributes['status'] = ServiceStatus::from((string) $payload['status']);
         }
@@ -68,20 +72,19 @@ class DocumentUpdater
             $attributes['notes'] = $payload['notes'];
         }
 
-        if (array_key_exists('status', $attributes) && $attributes['status'] instanceof ServiceStatus) {
-            $attributes['status'] = $attributes['status']->value;
-        }
-
         if (array_key_exists('price', $payload)) {
             $attributes['price'] = $payload['price'];
         }
 
         if ($dryRun) {
-            return $this->dryRun('service', $service->id, $attributes);
+            $preview = $this->dryRun('service', $service->id, $attributes);
+            // Clearing a field is a change too, so list null values.
+            $preview['would_update']['fields'] = array_keys($attributes);
+
+            return $preview;
         }
 
-        $attributes['updated_at'] = now();
-        DB::table('services')->where('id', $service->id)->update($attributes);
+        $this->persist($service, $service->newInstance()->fill($attributes)->getAttributes(), DocumentApiAuthor::user());
         $service = Service::query()->withCount('invoices')->findOrFail($service->id);
 
         return ['data' => DocumentCatalog::service($service)];
